@@ -18,7 +18,7 @@
     });
   }
 
-  // 2. Subtle Cursor Spotlight & Card Radial Spotlights (Mouse only)
+  // 2. Mouse Spotlight & Card Radial Glow
   const cursorGlow = document.getElementById("cursorGlow");
   if (finePointer && !reducedMotion) {
     if (cursorGlow) {
@@ -51,7 +51,6 @@
       const isOpen = mobileDrawer.classList.toggle("is-open");
       mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
     });
-
     mobileDrawer.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => {
         mobileDrawer.classList.remove("is-open");
@@ -66,48 +65,116 @@
     printBtn.addEventListener("click", () => window.print());
   }
 
-  // 5. Hero Growth Console Tabs
-  const consoleTabs = document.querySelectorAll(".console-tab");
-  const consolePanes = document.querySelectorAll(".console-pane");
+  // 5. Chapter 02: Interactive Social Post Grid -> Live Phone Frame + Breakdown Modal
+  const postData = [
+    {
+      tag: "SHINING 3D",
+      title: "3D Scanning for Precision Engineering",
+      sub: "High-accuracy metrology capture",
+      focus: "Translated SHINING 3D scanner accuracy and optical capture workflows into clean, application-focused visual posts for engineering buyers.",
+      segments: "Automotive, Aerospace, Engineering, Manufacturing",
+      alignment: "Planned across LinkedIn and Instagram to drive product inquiries and align qualified leads with technical demo engineers."
+    },
+    {
+      tag: "GEOMAGIC",
+      title: "Reverse Engineering & Scan-to-CAD",
+      sub: "Mesh-to-CAD engineering workflows",
+      focus: "Highlighted Geomagic software capabilities for converting physical legacy parts into clean editable CAD models.",
+      segments: "Automotive, Defence, Manufacturing, Engineering",
+      alignment: "Paired application visuals with LinkedIn outreach sequences targeting R&D and design engineers."
+    },
+    {
+      tag: "INTAMSYS",
+      title: "PEEK / PEKK Industrial 3D Printing",
+      sub: "High-temperature polymer additive mfg",
+      focus: "Showcased high-performance PEEK/PEKK materials and INTAMSYS industrial 3D printers for demanding thermal & mechanical environments.",
+      segments: "Aerospace, Medical, Defence, Additive Manufacturing",
+      alignment: "Supported multi-channel digital campaigns and event promotions connecting prospects with additive engineering teams."
+    },
+    {
+      tag: "METROLOGY",
+      title: "Dimensional Inspection & QA",
+      sub: "Deviation mapping & part validation",
+      focus: "Communicated fast non-contact dimensional inspection workflows for quality assurance teams replacing slow manual checks.",
+      segments: "Automotive, Aerospace, Manufacturing",
+      alignment: "Reinforced outbound LinkedIn messaging and post-expo follow-up decks for QA decision-makers."
+    },
+    {
+      tag: "PRODUCTION",
+      title: "Tooling, Jigs & Custom Fixtures",
+      sub: "Shopfloor digital manufacturing aids",
+      focus: "Visualized practical shopfloor ROI—producing custom jigs, fixtures, and tooling faster using industrial digital manufacturing.",
+      segments: "Manufacturing, Automotive, Engineering",
+      alignment: "Developed campaign concepts coordinated with sales teams to address real production bottlenecks."
+    },
+    {
+      tag: "DIGITAL MFG",
+      title: "Functional Prototypes",
+      sub: "End-use engineering validation",
+      focus: "Created product communication showing how industrial 3D printing accelerates functional prototype testing before mass tooling.",
+      segments: "Engineering, Medical, Additive Manufacturing",
+      alignment: "Distributed across LinkedIn, Instagram, and Open House / Conference promotional invitations."
+    }
+  ];
 
-  consoleTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const target = tab.getAttribute("data-console");
-      consoleTabs.forEach((t) => {
-        t.classList.remove("is-active");
-        t.setAttribute("aria-selected", "false");
-      });
-      tab.classList.add("is-active");
-      tab.setAttribute("aria-selected", "true");
+  const dcKicker = document.getElementById("dcKicker");
+  const dcTitle = document.getElementById("dcTitle");
+  const dcDesc = document.getElementById("dcDesc");
 
-      consolePanes.forEach((pane) => {
-        pane.classList.toggle("is-active", pane.id === `console-${target}`);
-      });
+  const updateDevicePreview = (idx) => {
+    const item = postData[idx];
+    if (!item) return;
+    if (dcKicker) dcKicker.textContent = `${item.tag} • APPLICATION`;
+    if (dcTitle) dcTitle.textContent = item.title;
+    if (dcDesc) dcDesc.textContent = item.focus;
+  };
+
+  const postModal = document.getElementById("postModal");
+  const closePostModal = document.getElementById("closePostModal");
+  let lastFocused = null;
+
+  const openModal = (idx) => {
+    const item = postData[idx];
+    if (!item || !postModal) return;
+    lastFocused = document.activeElement;
+    document.getElementById("pmTitle").textContent = item.title;
+    document.getElementById("pmArtTag").textContent = item.tag;
+    document.getElementById("pmArtTitle").textContent = item.title;
+    document.getElementById("pmArtSub").textContent = item.sub;
+    document.getElementById("pmFocus").textContent = item.focus;
+    document.getElementById("pmSegments").textContent = item.segments;
+    document.getElementById("pmAlignment").textContent = item.alignment;
+    postModal.hidden = false;
+    postModal.classList.add("is-open");
+    closePostModal?.focus();
+  };
+
+  const closeModal = () => {
+    if (!postModal) return;
+    postModal.classList.remove("is-open");
+    postModal.hidden = true;
+    if (lastFocused instanceof HTMLElement) lastFocused.focus();
+  };
+
+  document.querySelectorAll(".post-card").forEach((card) => {
+    const idx = Number(card.getAttribute("data-post"));
+    card.addEventListener("mouseenter", () => updateDevicePreview(idx));
+    card.addEventListener("focus", () => updateDevicePreview(idx));
+    card.addEventListener("click", () => {
+      updateDevicePreview(idx);
+      openModal(idx);
     });
   });
 
-  // 6. Campaign Playbook Tabs
-  const playbookTabs = document.querySelectorAll(".playbook-tab");
-  const playbookPanels = document.querySelectorAll(".playbook-panel");
-
-  playbookTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const target = tab.getAttribute("data-tab");
-
-      playbookTabs.forEach((t) => {
-        t.classList.remove("is-active");
-        t.setAttribute("aria-selected", "false");
-      });
-      tab.classList.add("is-active");
-      tab.setAttribute("aria-selected", "true");
-
-      playbookPanels.forEach((panel) => {
-        panel.classList.toggle("is-active", panel.id === `panel-${target}`);
-      });
-    });
+  closePostModal?.addEventListener("click", closeModal);
+  postModal?.addEventListener("click", (e) => {
+    if (e.target === postModal) closeModal();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && postModal?.classList.contains("is-open")) closeModal();
   });
 
-  // 7. Target Verticals Interactive Matrix
+  // 6. Target Verticals Interactive Matrix
   const verticalData = {
     automotive: {
       badge: "Mobility & Tier-1/2 Suppliers",
@@ -175,7 +242,7 @@
     });
   });
 
-  // 8. Certifications Filter
+  // 7. Certifications Filter
   const filterBtns = document.querySelectorAll(".filter-btn");
   const certCards = document.querySelectorAll(".cert-card");
 
@@ -193,7 +260,7 @@
     });
   });
 
-  // 9. Copy to Clipboard + Toast
+  // 8. Copy to Clipboard + Toast
   const toast = document.getElementById("toast");
   let toastTimer = null;
 
@@ -220,7 +287,7 @@
     });
   });
 
-  // 10. Quick Contact Form -> Mailto Composer
+  // 9. Quick Contact Form -> Mailto Composer
   const contactForm = document.getElementById("contactForm");
   if (contactForm) {
     contactForm.addEventListener("submit", (e) => {
@@ -240,15 +307,14 @@
     });
   }
 
-  // 11. KPI Counters, Scroll Reveal, Progress Bar & Active Nav Tracking
+  // 10. Animated Counters, Scroll Progress & Reveal
   const animateCounter = (el) => {
     if (el.dataset.counted) return;
     el.dataset.counted = "1";
     const target = parseFloat(el.dataset.count || "0");
     const decimals = parseInt(el.dataset.decimals || "0", 10);
     const suffix = el.dataset.suffix || "";
-    if (reducedMotion) {
-      el.textContent = `${target.toFixed(decimals)}${suffix}`;
+    if (reducedMotion || el.textContent.includes("+")) {
       return;
     }
     const start = performance.now();
@@ -264,7 +330,7 @@
   };
 
   const scrollProgress = document.getElementById("scrollProgress");
-  const sections = document.querySelectorAll("main section[id]");
+  const navTargets = document.querySelectorAll("[id='toc'], [id='work-outbound'], [id='work-social'], [id='work-events'], [id='toolkit'], [id='contact']");
   const navLinks = document.querySelectorAll(".nav-link");
 
   const syncOnScroll = () => {
@@ -273,8 +339,8 @@
     if (scrollProgress) scrollProgress.style.width = `${pct}%`;
 
     let currentId = "";
-    sections.forEach((sec) => {
-      if (window.scrollY >= sec.offsetTop - 150) {
+    navTargets.forEach((sec) => {
+      if (window.scrollY >= sec.offsetTop - 160) {
         currentId = sec.getAttribute("id");
       }
     });
@@ -315,7 +381,7 @@
   }
   syncOnScroll();
 
-  // 12. Dynamic Footer Year
+  // 11. Dynamic Footer Year
   const yearEl = document.getElementById("year");
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
