@@ -18,7 +18,40 @@
     });
   }
 
-  // 2. Mouse Spotlight & Card Radial Glow
+  // 2. Kinetic Hero Headline Word Reveal (preserving gradient span)
+  const kineticTitle = document.querySelector(".kinetic-title");
+  if (kineticTitle && !reducedMotion) {
+    let wi = 0;
+    const wrapNodes = (node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const parts = node.textContent.split(/(\s+)/);
+        const frag = document.createDocumentFragment();
+        parts.forEach((p) => {
+          if (!p) return;
+          if (/^\s+$/.test(p)) {
+            frag.appendChild(document.createTextNode(p));
+          } else {
+            const sp = document.createElement("span");
+            sp.className = "word";
+            sp.style.setProperty("--wi", String(wi++));
+            sp.textContent = p;
+            frag.appendChild(sp);
+          }
+        });
+        node.replaceWith(frag);
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        if (node.classList.contains("gradient-text")) {
+          node.classList.add("word");
+          node.style.setProperty("--wi", String(wi++));
+        } else {
+          Array.from(node.childNodes).forEach(wrapNodes);
+        }
+      }
+    };
+    Array.from(kineticTitle.childNodes).forEach(wrapNodes);
+  }
+
+  // 3. Mouse Spotlight & Subtle 3D Tilt (Mouse only)
   const cursorGlow = document.getElementById("cursorGlow");
   if (finePointer && !reducedMotion) {
     if (cursorGlow) {
@@ -37,13 +70,25 @@
       card.addEventListener("pointermove", (e) => {
         if (e.pointerType !== "mouse") return;
         const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty("--mx", `${x}px`);
+        card.style.setProperty("--my", `${y}px`);
+        if (card.classList.contains("tilt-card")) {
+          const rx = ((y / rect.height) - 0.5) * -4;
+          const ry = ((x / rect.width) - 0.5) * 4;
+          card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+        }
+      });
+      card.addEventListener("pointerleave", () => {
+        if (card.classList.contains("tilt-card")) {
+          card.style.transform = "";
+        }
       });
     });
   }
 
-  // 3. Mobile Navigation Drawer
+  // 4. Mobile Navigation Drawer
   const mobileMenuBtn = document.getElementById("mobileMenuBtn");
   const mobileDrawer = document.getElementById("mobileDrawer");
   if (mobileMenuBtn && mobileDrawer) {
@@ -59,15 +104,16 @@
     });
   }
 
-  // 4. Print / Save CV
+  // 5. Print / Save CV
   const printBtn = document.getElementById("printBtn");
   if (printBtn) {
     printBtn.addEventListener("click", () => window.print());
   }
 
-  // 5. Chapter 02: Interactive Social Post Grid -> Live Phone Frame + Breakdown Modal
+  // 6. Chapter 02: Photo Post Grid -> Live Phone Frame + Breakdown Modal
   const postData = [
     {
+      img: "assets/3d-scanning.jpg",
       tag: "SHINING 3D",
       title: "3D Scanning for Precision Engineering",
       sub: "High-accuracy metrology capture",
@@ -76,6 +122,7 @@
       alignment: "Planned across LinkedIn and Instagram to drive product inquiries and align qualified leads with technical demo engineers."
     },
     {
+      img: "assets/cad-design.jpg",
       tag: "GEOMAGIC",
       title: "Reverse Engineering & Scan-to-CAD",
       sub: "Mesh-to-CAD engineering workflows",
@@ -84,6 +131,7 @@
       alignment: "Paired application visuals with LinkedIn outreach sequences targeting R&D and design engineers."
     },
     {
+      img: "assets/3d-printing.jpg",
       tag: "INTAMSYS",
       title: "PEEK / PEKK Industrial 3D Printing",
       sub: "High-temperature polymer additive mfg",
@@ -92,6 +140,7 @@
       alignment: "Supported multi-channel digital campaigns and event promotions connecting prospects with additive engineering teams."
     },
     {
+      img: "assets/cnc-mfg.jpg",
       tag: "METROLOGY",
       title: "Dimensional Inspection & QA",
       sub: "Deviation mapping & part validation",
@@ -100,6 +149,7 @@
       alignment: "Reinforced outbound LinkedIn messaging and post-expo follow-up decks for QA decision-makers."
     },
     {
+      img: "assets/trade-expo.jpg",
       tag: "PRODUCTION",
       title: "Tooling, Jigs & Custom Fixtures",
       sub: "Shopfloor digital manufacturing aids",
@@ -108,6 +158,7 @@
       alignment: "Developed campaign concepts coordinated with sales teams to address real production bottlenecks."
     },
     {
+      img: "assets/3d-printing.jpg",
       tag: "DIGITAL MFG",
       title: "Functional Prototypes",
       sub: "End-use engineering validation",
@@ -117,6 +168,7 @@
     }
   ];
 
+  const dcImage = document.getElementById("dcImage");
   const dcKicker = document.getElementById("dcKicker");
   const dcTitle = document.getElementById("dcTitle");
   const dcDesc = document.getElementById("dcDesc");
@@ -124,6 +176,10 @@
   const updateDevicePreview = (idx) => {
     const item = postData[idx];
     if (!item) return;
+    if (dcImage) {
+      dcImage.src = item.img;
+      dcImage.alt = item.title;
+    }
     if (dcKicker) dcKicker.textContent = `${item.tag} • APPLICATION`;
     if (dcTitle) dcTitle.textContent = item.title;
     if (dcDesc) dcDesc.textContent = item.focus;
@@ -137,6 +193,11 @@
     const item = postData[idx];
     if (!item || !postModal) return;
     lastFocused = document.activeElement;
+    const pmImg = document.getElementById("pmImage");
+    if (pmImg) {
+      pmImg.src = item.img;
+      pmImg.alt = item.title;
+    }
     document.getElementById("pmTitle").textContent = item.title;
     document.getElementById("pmArtTag").textContent = item.tag;
     document.getElementById("pmArtTitle").textContent = item.title;
@@ -174,7 +235,27 @@
     if (e.key === "Escape" && postModal?.classList.contains("is-open")) closeModal();
   });
 
-  // 6. Target Verticals Interactive Matrix
+  // 7. Chapter 04: Interactive Web & AI Development Slide Deck
+  const devTrack = document.getElementById("devSlidesTrack");
+  const devCounter = document.getElementById("devCounter");
+  const devDots = document.querySelectorAll("#devDots .s-dot");
+  let devIndex = 0;
+  const devTotal = devDots.length || 3;
+
+  const setDevSlide = (n) => {
+    devIndex = (n + devTotal) % devTotal;
+    if (devTrack) devTrack.style.transform = `translateX(-${devIndex * 100}%)`;
+    if (devCounter) devCounter.textContent = `${devIndex + 1} / ${devTotal}`;
+    devDots.forEach((dot, i) => dot.classList.toggle("is-active", i === devIndex));
+  };
+
+  document.getElementById("devPrev")?.addEventListener("click", () => setDevSlide(devIndex - 1));
+  document.getElementById("devNext")?.addEventListener("click", () => setDevSlide(devIndex + 1));
+  devDots.forEach((dot) => {
+    dot.addEventListener("click", () => setDevSlide(Number(dot.getAttribute("data-slide"))));
+  });
+
+  // 8. Target Verticals Interactive Matrix
   const verticalData = {
     automotive: {
       badge: "Mobility & Tier-1/2 Suppliers",
@@ -242,7 +323,7 @@
     });
   });
 
-  // 7. Certifications Filter
+  // 9. Certifications Filter
   const filterBtns = document.querySelectorAll(".filter-btn");
   const certCards = document.querySelectorAll(".cert-card");
 
@@ -260,7 +341,7 @@
     });
   });
 
-  // 8. Copy to Clipboard + Toast
+  // 10. Copy to Clipboard + Toast
   const toast = document.getElementById("toast");
   let toastTimer = null;
 
@@ -287,7 +368,7 @@
     });
   });
 
-  // 9. Quick Contact Form -> Mailto Composer
+  // 11. Quick Contact Form -> Mailto Composer
   const contactForm = document.getElementById("contactForm");
   if (contactForm) {
     contactForm.addEventListener("submit", (e) => {
@@ -307,7 +388,7 @@
     });
   }
 
-  // 10. Animated Counters, Scroll Progress & Reveal
+  // 12. Animated Counters, Scroll Progress & Reveal
   const animateCounter = (el) => {
     if (el.dataset.counted) return;
     el.dataset.counted = "1";
@@ -330,7 +411,7 @@
   };
 
   const scrollProgress = document.getElementById("scrollProgress");
-  const navTargets = document.querySelectorAll("[id='toc'], [id='work-outbound'], [id='work-social'], [id='work-events'], [id='toolkit'], [id='contact']");
+  const navTargets = document.querySelectorAll("[id='toc'], [id='work-outbound'], [id='work-social'], [id='work-events'], [id='work-dev'], [id='toolkit'], [id='contact']");
   const navLinks = document.querySelectorAll(".nav-link");
 
   const syncOnScroll = () => {
@@ -381,7 +462,7 @@
   }
   syncOnScroll();
 
-  // 11. Dynamic Footer Year
+  // 13. Dynamic Footer Year
   const yearEl = document.getElementById("year");
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
